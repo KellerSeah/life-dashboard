@@ -1,0 +1,49 @@
+name: Security
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"] # release tags are checked before the server deploys them
+  pull_request:
+  schedule:
+    - cron: "0 3 * * 1" # weekly, to catch newly published advisories
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Unit + security tests (incl. RLS suite on embedded Postgres)
+        run: npm test
+      - name: Secret scan
+        run: npm run security:secrets
+      - name: Dependency audit (production, fail on moderate+)
+        run: npm run security:audit
+      - name: Build
+        run: npm run build
+      - name: Client bundle secret scan
+        run: npm run security:bundle
+
+  semgrep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: semgrep scan --error --config p/owasp-top-ten --config p/typescript --config p/react --config p/nextjs --config p/secrets --config p/sql-injection

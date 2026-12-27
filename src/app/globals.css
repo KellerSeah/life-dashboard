@@ -1,0 +1,297 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens.
+ * Monochrome brand: layered charcoal surfaces in dark (the default), soft
+ * greys in light. The accent is the user's own and arrives as --accent-l /
+ * --accent-d custom properties computed by src/lib/appearance.ts; neutral
+ * (ink / paper) is the fallback. Contrast targets: text 4.5:1, control
+ * boundaries (--input) 3:1 against their surface.
+ */
+:root {
+  /* Layered materials: shell (sidebar) → canvas → surface → elevated; control-active for selected/pressed. */
+  --background: #f7f7f7; /* working canvas */
+  --sidebar: #efefef; /* application shell (approved brand decision) */
+  --card: #ffffff; /* widget surface */
+  --card-foreground: #111111;
+  --popover: #ffffff;
+  --elevated: #ffffff;
+  --control-active: #e3e3e3;
+  --muted: #f0f0f0;
+  --subtle: #e6e6e6;
+  --border: #dadada;
+  --input: #8f8f8f;
+  --foreground: #111111;
+  --secondary-foreground: #525252;
+  --muted-foreground: #666666;
+  --primary: #111111;
+  --primary-foreground: #ffffff;
+  --accent: var(--accent-l, #111111);
+  --accent-soft: var(--accent-soft-l, #ececec);
+  --accent-foreground: var(--accent-on-l, #ffffff);
+  --ring: var(--accent-l, #111111);
+  --success: #2f7d4a;
+  --success-soft: #e3f1e7;
+  --warning: #8a5a00;
+  --warning-soft: #f6ecd6;
+  --destructive: #b8342a;
+  --destructive-soft: #f8e2df;
+  --info: #1f64b8;
+  --info-soft: #e1ecf8;
+  --overlay: rgb(0 0 0 / 0.4);
+  --shadow-color: 0 0% 0%;
+  --radius: 0.75rem;
+}
+
+/*
+ * Non-colour tokens shared by both appearances.
+ * Radii (Design 2.0): tags 6, controls 8, widgets 12, inset canvas 14, dialogs/sheets 16.
+ * Motion: control feedback 120ms, menus 200ms, layout 300ms.
+ */
+:root {
+  --radius-tag: 6px;
+  --radius-control: 8px;
+  --radius-widget: 12px;
+  --radius-canvas-px: 16px;
+  --radius-panel-px: 18px; /* dashboard widgets and page panels (Hybrid reference) */
+  --radius-dialog: 16px;
+  --duration-fast: 120ms;
+  --duration-menu: 200ms;
+  --duration-layout: 300ms;
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --disabled-opacity: 0.5;
+
+  /* Information density (Balanced is the default). Compact/Comfortable override below. */
+  --density-pad: 16px;
+  --density-gap: 12px;
+  --density-row-fine: 40px;
+  --density-body: 14px;
+  --density-nav-row-fine: 36px;
+  /* Rows used by components: the fine-pointer value, raised to 44px on touch (below). */
+  --density-row: var(--density-row-fine);
+  --density-nav-row: var(--density-nav-row-fine);
+}
+
+.dark {
+  --background: #101010; /* working canvas */
+  --sidebar: #151515; /* application shell */
+  --card: #1c1c1c; /* widget surface */
+  --card-foreground: #f5f5f5;
+  --popover: #252525;
+  --elevated: #252525;
+  --control-active: #303030;
+  --muted: #252525;
+  --subtle: #2e2e2e;
+  --border: #303030;
+  --input: #737373; /* 3.2:1 on elevated #252525 (was #6b6b6b, 2.9:1) */
+  --foreground: #f5f5f5;
+  --secondary-foreground: #b5b5b5;
+  --muted-foreground: #999999;
+  --primary: #f5f5f5;
+  --primary-foreground: #111111;
+  --accent: var(--accent-d, #f5f5f5);
+  --accent-soft: var(--accent-soft-d, #2e2e2e);
+  --accent-foreground: var(--accent-on-d, #111111);
+  --ring: var(--accent-d, #f5f5f5);
+  --success: #6cc68b;
+  --success-soft: #1d3326;
+  --warning: #e3b04f;
+  --warning-soft: #362b16;
+  --destructive: #f2786d;
+  --destructive-soft: #3d1f1c;
+  --info: #79b0f2;
+  --info-soft: #1a2a3d;
+  --overlay: rgb(0 0 0 / 0.6);
+  --shadow-color: 0 0% 0%;
+}
+
+/* Density and motion preferences, set as attributes on <html> from the user's settings. */
+/* Compact: every spacing utility also scales from --spacing (Tailwind v4). */
+html[data-density="compact"] {
+  --spacing: 0.22rem;
+  --density-pad: 12px;
+  --density-gap: 8px;
+  --density-row-fine: 32px;
+  --density-body: 13px;
+  --density-nav-row-fine: 30px;
+}
+/* Comfortable: more room. Spacing utilities keep the normal scale. */
+html[data-density="comfortable"] {
+  --density-pad: 24px;
+  --density-gap: 20px;
+  --density-row-fine: 48px;
+  --density-body: 15px;
+  --density-nav-row-fine: 44px;
+}
+/* Touch devices keep accessible row heights whatever the density. */
+@media (pointer: coarse) {
+  :root {
+    --density-row: max(44px, var(--density-row-fine));
+    --density-nav-row: max(44px, var(--density-nav-row-fine));
+  }
+}
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-sidebar: var(--sidebar);
+  --color-elevated: var(--elevated);
+  --color-control-active: var(--control-active);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+
+  /* The system UI font. To use your own, load it with next/font and put its variable first. */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-sans);
+
+  /* sm = tags, md = buttons/inputs, lg = widgets/cards/menus, xl = dialogs/sheets, canvas = inset workspace. */
+  --radius-sm: var(--radius-tag);
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-widget);
+  --radius-xl: var(--radius-dialog);
+  --radius-canvas: var(--radius-canvas-px);
+  --radius-panel: var(--radius-panel-px);
+
+  --spacing-density: var(--density-pad);
+  --spacing-density-gap: var(--density-gap);
+  --spacing-row: var(--density-row);
+  --spacing-nav-row: var(--density-nav-row);
+
+  /* Flat surfaces; elevation is reserved for overlays. */
+  --shadow-soft: 0 1px 1px hsl(var(--shadow-color) / 0.04);
+  --shadow-lift: 0 8px 28px -8px hsl(var(--shadow-color) / 0.35), 0 0 0 1px hsl(var(--shadow-color) / 0.04);
+
+  --animate-fade-in: fade-in 0.16s ease-out both;
+  --animate-rise: rise 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pop: pop 0.38s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  --animate-burst: burst 0.6s ease-out both;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+@keyframes burst {
+  0% { transform: scale(0.4); opacity: 0.7; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+@keyframes draw {
+  from { stroke-dashoffset: 18; }
+  to { stroke-dashoffset: 0; }
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--density-body);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background: var(--accent-soft);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: 0.55;
+    cursor: pointer;
+  }
+  .dark input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.85);
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Editorial type (Design 2.0 Hybrid). */
+  .text-display {
+    font-size: clamp(2rem, 1.1rem + 2.6vw, 3rem);
+    line-height: 1.04;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+  }
+  .text-eyebrow {
+    font-size: 12px;
+    line-height: 1.2;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .text-metric {
+    font-size: 30px;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--input) transparent;
+  }
+  .check-draw {
+    stroke-dasharray: 18;
+    animation: draw 0.3s ease-out both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

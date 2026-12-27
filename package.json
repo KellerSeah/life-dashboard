@@ -1,0 +1,73 @@
+{
+  "name": "life-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:setup": "node scripts/db-setup.mjs",
+    "test:integration": "vitest run -c vitest.integration.config.mts",
+    "security:secrets": "node scripts/scan-secrets.mjs",
+    "security:bundle": "node scripts/scan-bundle.mjs",
+    "security:smoke": "node scripts/security-smoke.mjs",
+    "security:audit": "npm audit --omit=dev --audit-level=moderate",
+    "security": "npm run lint && npm run typecheck && npm test && npm run security:secrets && npm run security:audit",
+    "db:password": "node scripts/set-db-password.mjs",
+    "perf:probe": "node scripts/perf-probe.mjs"
+  },
+  "dependencies": {
+    "@radix-ui/react-alert-dialog": "^1.2.1",
+    "@radix-ui/react-dialog": "^1.3.1",
+    "@radix-ui/react-dropdown-menu": "^2.2.1",
+    "@radix-ui/react-popover": "^1.3.1",
+    "@radix-ui/react-slot": "^1.5.0",
+    "@radix-ui/react-switch": "^1.4.1",
+    "@radix-ui/react-tabs": "^1.2.1",
+    "@radix-ui/react-tooltip": "^1.4.1",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.119.2",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.4.0",
+    "drizzle-orm": "^0.45.4",
+    "lucide-react": "^1.84.0",
+    "next": "15.5.29",
+    "next-themes": "^0.4.6",
+    "postgres": "^4.1.1",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "recharts": "^3.11.2",
+    "server-only": "^0.0.1",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@eslint/eslintrc": "^3",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^9",
+    "eslint-config-next": "15.5.29",
+    "tailwindcss": "^4",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "postcss": "^8.5.34"
+  },
+  "engines": {
+    "node": ">=22.12 <23",
+    "npm": ">=10.9"
+  },
+  "packageManager": "npm@10.9.9"
+}
